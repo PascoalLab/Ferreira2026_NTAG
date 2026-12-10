@@ -12,7 +12,6 @@ library(ggpubr)
 library(boot)
 library(psych)
 
-set.seed(20261113)
 
 OUT <- "output"
 dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
@@ -54,11 +53,10 @@ cat(sprintf("  MTL MK6240 threshold    %.3f SUVR\n",  THRESHOLDS[["mtl_mk6240"]]
 cat(sprintf("  MTL Flortaucipir thresh %.3f SUVR\n",  THRESHOLDS[["mtl_flortaucipir"]]))
 
 ## Abeta PET positivity: Centiloid cut-off, or a positive visual read below it
-CENTILOID_CUTOFF <- 20
-USE_VISUAL_READ  <- TRUE
+CENTILOID_CUTOFF <- add threshold
 
 ## Published plasma p-tau217 cut-off, for the sensitivity analysis
-PUBLISHED_CUTOFF <- 0.42
+PUBLISHED_CUTOFF <- Ashton et al
 
 ## Model adjustment (age, sex and site)
 COVARIATES <- c("AGE", "SEX", "CNO")   # CNO = study site
@@ -129,7 +127,7 @@ dat <- dat %>%
     braak_mk6240       = braak_group(BRAAK_STAGE_MK6240_YOUNG)
   )
 
-## Analysis sample: age >= 50 (QC filters already applied in block 0)
+## Analysis sample: age >= 50 
 df <- dat %>%
   filter(AGE >= 50,
          !is.na(CENTILOID), !is.na(PTAU_217),
@@ -175,15 +173,11 @@ stars <- function(p) case_when(is.na(p) ~ "", p < 0.001 ~ "***",
 ## -----------------------------------------------------------------------------
 ## 3. FIGURE 1. Voxelwise association between plasma p-tau217 and tau PET
 ##
-## Voxelwise linear models were fitted in R with the RMINC package on the
-## normalised, masked and smoothed parametric images, adjusted for age, sex and
+## Voxelwise linear models were fitted in R with the RMINC package on processed images, adjusted for age, sex and
 ## site, and corrected with mincFDR. The difference between tracers was tested
 ## in the same framework with a participant random intercept. Panel b reports
 ## the proportion of voxels reaching significance within each regional mask.
 ##
-## This step is not reproduced here because it requires the image files and the
-## regional masks, which are not distributed with this code; see the Data
-## availability statement.
 ## -----------------------------------------------------------------------------
 
 ## -----------------------------------------------------------------------------
